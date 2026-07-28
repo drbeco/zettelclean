@@ -1,11 +1,10 @@
 {
-	"id": "sample-plugin",
-	"name": "Sample Plugin",
-	"version": "1.0.0",
+	"id": "zettelclean",
+	"name": "Zettelclean",
+	"version": "0.2.0",
 	"minAppVersion": "1.0.0",
-	"description": "Demonstrates some of the capabilities of the Obsidian API.",
-	"author": "Obsidian",
-	"authorUrl": "https://obsidian.md",
-	"fundingUrl": "https://obsidian.md/pricing",
+	"description": "Keep a Zettelkasten filename's slug in sync with the note's H1 heading.",
+	"author": "Ruben Carlo Benante",
+	"authorUrl": "https://code.beco.cc/beco/zettelclean",
 	"isDesktopOnly": false
 }

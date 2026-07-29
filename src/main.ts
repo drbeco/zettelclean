@@ -106,7 +106,7 @@ export default class ZettelcleanPlugin extends Plugin {
 		if (extractTimeId(file.basename) !== null) return; // already a zettel
 		menu.addItem((item) =>
 			item
-				.setTitle('Add zettel TIMEID to filename')
+				.setTitle('Prefix timestamp to filename')
 				.setIcon('clock')
 				.onClick(() => void this.addTimeId(file)),
 		);

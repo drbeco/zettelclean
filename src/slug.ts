@@ -34,6 +34,23 @@ export function extractTimeId(basename: string): string | null {
 	return m?.[1] ?? null;
 }
 
+// A date prefix is yyyy-mm-dd, ending at any non-digit or end-of-name. Fixed digit
+// counts with literal dashes, so it captures exactly the date and never breaks at the
+// first dash.
+const DATE_RE = /^(\d{4}-\d{2}-\d{2})(?=\D|$)/;
+
+// The immutable prefix: a TIMEID always; a yyyy-mm-dd date too when allowDate. null if
+// unrecognized. A TIMEID is pure digits and a date has dashes, so the two are disjoint.
+export function extractPrefix(
+	basename: string,
+	allowDate: boolean,
+): string | null {
+	const t = extractTimeId(basename);
+	if (t) return t;
+	if (allowDate) return basename.match(DATE_RE)?.[1] ?? null;
+	return null;
+}
+
 // text (an H1 or a folder name) -> ASCII, case-preserving, dash-separated slug.
 // Shared by the file-rename sync and the folder-slug menu.
 export function generateSlug(text: string): string {
@@ -47,4 +64,20 @@ export function generateSlug(text: string): string {
 // Reassemble; an empty slug collapses to the bare id.
 export function buildFilename(id: string, slug: string): string {
 	return slug ? `${id}-${slug}` : id;
+}
+
+// Sticky rule. The target basename for a recognized note, or null if it is not a zettel.
+// The tail follows the H1 when that yields a slug; otherwise the existing filename tail is
+// kept and cleaned; a name with no usable title is left untouched (never collapsed to bare).
+export function computeBasename(
+	basename: string,
+	h1: string,
+	allowDate: boolean,
+): string | null {
+	const prefix = extractPrefix(basename, allowDate);
+	if (prefix === null) return null;
+	const rawTail = basename.slice(prefix.length); // generateSlug trims leading separators
+	const tail = generateSlug(h1) || generateSlug(rawTail);
+	if (!tail) return basename; // nothing sluggable (e.g. "2026-07-30 !!!") -> leave untouched
+	return buildFilename(prefix, tail);
 }
